@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supabase Quick Drop</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3ecf8e;
+      --accent-hover: #2eb87a;
+      --accent-text: #06281e;
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      padding: 2.5rem 1rem;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.75rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h1::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .section {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+      font-weight: 600;
+    }
+
+    .row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      flex: 1 1 180px;
+      min-width: 0;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(62, 207, 142, 0.18);
+    }
+
+    input[type="file"] {
+      flex: 1 1 220px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    input[type="file"]::file-selector-button {
+      margin-right: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      background: #283548;
+      border-color: #475569;
+    }
+
+    button {
+      padding: 0.65rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #loginBtn,
+    #uploadBtn {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    #loginBtn:hover,
+    #uploadBtn:hover {
+      background: var(--accent-hover);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 0.85rem 0 1rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .status {
+      margin: 0.9rem 0;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      min-height: 2.35rem;
+      display: flex;
+      align-items: center;
+    }
+
+    #fileList {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    #fileList p {
+      margin: 0;
+      padding: 1.25rem;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      gap: 0.85rem;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .file-item:hover {
+      border-color: #475569;
+      background: #10192d;
+    }
+
+    .file-item span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .file-item strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .file-item button {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      padding: 0.48rem 0.85rem;
+      font-size: 0.86rem;
+    }
+
+    .file-item button:hover {
+      background: #283548;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 1rem 0.75rem;
+      }
+
+      .app {
+        padding: 1.25rem;
+      }
+
+      .row button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Supabase Quick Drop</h1>
+      <p class="subtitle">Cross-device file transfer with optional delete-after-download</p>
+    </header>
+
+    <section class="section">
+      <p class="section-title">Account</p>
+      <div class="row">
+        <input id="email" type="email" placeholder="Your Supabase user email" />
+        <input id="password" type="password" placeholder="Password" />
+        <button id="loginBtn" type="button">Sign In &amp; Load</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <p class="section-title">Upload File</p>
+      <div class="row">
+        <input id="fileInput" type="file" />
+        <button id="uploadBtn" type="button">Upload</button>
+      </div>
+    </section>
+
+    <label class="toggle-row">
+      <input id="deleteAfterDownload" type="checkbox" checked />
+      <span>Delete file after download finishes</span>
+    </label>
+
+    <div class="status" id="status">Ready. Sign in to view or upload files.</div>
+    <div id="fileList"></div>
+  </main>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://fdnakccoiaaticyurmbq.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_G3ekWuktXkRy_x4XSR-0kg_9AczyKh8";
+    const BUCKET = "drops";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(msg) {
+      $("status").textContent = msg;
+    }
+
+    async function ensureSignedIn() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) return true;
+
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      if (!email || !password) {
+        setStatus("Enter your email and password first.");
+        return false;
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setStatus(`Sign-in failed: ${error.message}`);
+        return false;
+      }
+      return true;
+    }
+
+    async function listFiles() {
+      if (!(await ensureSignedIn())) return;
+      setStatus("Loading files...");
+      const { data, error } = await supabase.storage.from(BUCKET).list("", { limit: 100 });
+      if (error) return setStatus(`List failed: ${error.message}`);
+
+      const files = (data || []).filter((f) => f.name && !f.name.endsWith("/"));
+      renderFiles(files);
+      setStatus(`Found ${files.length} file(s).`);
+    }
+
+    function renderFiles(files) {
+      const box = $("fileList");
+      box.innerHTML = "";
+      if (!files.length) {
+        box.innerHTML = "<p>No files waiting.</p>";
+        return;
+      }
+      for (const f of files) {
+        const div = document.createElement("div");
+        div.className = "file-item";
+        const size = f.metadata?.size ?? "unknown";
+        div.innerHTML = `<span><strong>${f.name}</strong> (${size} bytes)</span>`;
+
+        const dlBtn = document.createElement("button");
+        dlBtn.textContent = "Download";
+        dlBtn.onclick = () => downloadFile(f.name);
+        div.appendChild(dlBtn);
+        box.appendChild(div);
+      }
+    }
+
+    async function uploadFile() {
+      if (!(await ensureSignedIn())) return;
+      const file = $("fileInput").files[0];
+      if (!file) return setStatus("Choose a file first.");
+
+      setStatus(`Uploading ${file.name}...`);
+      const { error } = await supabase.storage
+        .from(BUCKET)
+        .upload(file.name, file, { upsert: true });
+
+      if (error) return setStatus(`Upload failed: ${error.message}`);
+      $("fileInput").value = "";
+      setStatus(`Uploaded ${file.name}.`);
+      await listFiles();
+    }
+
+    async function downloadFile(name) {
+      if (!(await ensureSignedIn())) return;
+      setStatus(`Downloading ${name}...`);
+
+      const { data, error } = await supabase.storage.from(BUCKET).download(name);
+      if (error) return setStatus(`Download failed: ${error.message}`);
+
+      const url = URL.createObjectURL(data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      if ($("deleteAfterDownload").checked) {
+        setStatus(`Deleting ${name}...`);
+        const { error: delError } = await supabase.storage.from(BUCKET).remove([name]);
+        if (delError) return setStatus(`Delete failed: ${delError.message}`);
+        setStatus(`Downloaded and deleted ${name}.`);
+        await listFiles();
+      } else {
+        setStatus(`Downloaded ${name}.`);
+      }
+    }
+
+    $("loginBtn").onclick = listFiles;
+    $("uploadBtn").onclick = uploadFile;
+  </script>
+</body>
+</html>
