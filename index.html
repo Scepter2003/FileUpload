@@ -330,7 +330,7 @@
     <div id="fileList"></div>
   </main>
 
-  <script type="module">
+ <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const SUPABASE_URL = "https://fdnakccoiaaticyurmbq.supabase.co";
@@ -344,30 +344,66 @@
       $("status").textContent = msg;
     }
 
-    async function ensureSignedIn() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) return true;
+    function clearFiles(message = "Sign in to view files.") {
+      $("fileList").innerHTML = `<p>${message}</p>`;
+    }
 
+    function setAuthenticatedUI(isAuthed) {
+      $("uploadBtn").disabled = !isAuthed;
+      $("fileInput").disabled = !isAuthed;
+      if (!isAuthed) {
+        clearFiles("Sign in with valid credentials to view files.");
+      }
+    }
+
+    // Always sign in explicitly when the user clicks "Sign In & Load"
+    async function signInWithFormCredentials() {
       const email = $("email").value.trim();
       const password = $("password").value;
+
       if (!email || !password) {
-        setStatus("Enter your email and password first.");
+        setAuthenticatedUI(false);
+        setStatus("Enter both your email and password.");
         return false;
       }
 
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        setStatus(`Sign-in failed: ${error.message}`);
+      setStatus("Signing in...");
+
+      // Clear any previous session so an invalid password cannot fall back to an old session
+      await supabase.auth.signOut();
+
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+      if (error || !data?.session) {
+        setAuthenticatedUI(false);
+        setStatus(`Sign-in failed: ${error?.message || "Invalid credentials."}`);
         return false;
       }
+
+      setAuthenticatedUI(true);
+      setStatus(`Signed in as ${data.user.email}.`);
+      return true;
+    }
+
+    // For subsequent actions (upload/download/delete), verify a real active session exists
+    async function requireActiveSession() {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error || !session) {
+        setAuthenticatedUI(false);
+        setStatus("Session expired or not signed in. Please sign in again.");
+        return false;
+      }
+      setAuthenticatedUI(true);
       return true;
     }
 
     async function listFiles() {
-      if (!(await ensureSignedIn())) return;
       setStatus("Loading files...");
       const { data, error } = await supabase.storage.from(BUCKET).list("", { limit: 100 });
-      if (error) return setStatus(`List failed: ${error.message}`);
+      if (error) {
+        clearFiles("Unable to load files.");
+        return setStatus(`List failed: ${error.message}`);
+      }
 
       const files = (data || []).filter((f) => f.name && !f.name.endsWith("/"));
       renderFiles(files);
@@ -407,7 +443,7 @@
     }
 
     async function uploadFiles() {
-      if (!(await ensureSignedIn())) return;
+      if (!(await requireActiveSession())) return;
       const files = Array.from($("fileInput").files);
       if (!files.length) return setStatus("Choose at least one file first.");
 
@@ -444,7 +480,7 @@
     }
 
     async function deleteFile(name) {
-      if (!(await ensureSignedIn())) return;
+      if (!(await requireActiveSession())) return;
       setStatus(`Deleting ${name}...`);
       const { error } = await supabase.storage.from(BUCKET).remove([name]);
       if (error) return setStatus(`Delete failed: ${error.message}`);
@@ -453,7 +489,7 @@
     }
 
     async function downloadFile(name) {
-      if (!(await ensureSignedIn())) return;
+      if (!(await requireActiveSession())) return;
       setStatus(`Downloading ${name}...`);
 
       const { data, error } = await supabase.storage.from(BUCKET).download(name);
@@ -479,8 +515,22 @@
       }
     }
 
-    $("loginBtn").onclick = listFiles;
+    $("loginBtn").onclick = async () => {
+      const ok = await signInWithFormCredentials();
+      if (ok) {
+        await listFiles();
+      }
+    };
+
     $("uploadBtn").onclick = uploadFiles;
+
+    // Start locked until a valid session exists
+    setAuthenticatedUI(false);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      setAuthenticatedUI(true);
+      await listFiles();
+    }
   </script>
 </body>
 </html>
